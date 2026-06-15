@@ -1,0 +1,29 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model products {
+  id          Int       @id @default(autoincrement())
+  store_id    Int?
+  name        String    @db.VarChar(255)
+  price       Decimal?  @db.Decimal(10, 2)
+  currency    String?   @default("USD") @db.VarChar(10)
+  image_url   String?
+  product_url String    @unique
+  style_tags  Json?
+  created_at  DateTime? @default(now()) @db.Timestamptz(6)
+  stores      stores?   @relation(fields: [store_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model stores {
+  id         Int        @id @default(autoincrement())
+  name       String     @db.VarChar(255)
+  base_url   String     @db.VarChar(255)
+  created_at DateTime?  @default(now()) @db.Timestamptz(6)
+  products   products[]
+}

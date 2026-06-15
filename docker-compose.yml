@@ -1,0 +1,36 @@
+version: '3.8'
+
+volumes:
+  db_storage:
+  n8n_storage:
+
+services:
+  postgres:
+    image: postgres:16
+    restart: always
+    environment:
+      - POSTGRES_USER=stylist_user
+      - POSTGRES_PASSWORD=stylist_pass
+      - POSTGRES_DB=stylist_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - db_storage:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n
+    restart: always
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - NODE_ENV=production
+      - WEBHOOK_URL=http://localhost:5678/
+      - GENERIC_TIMEZONE=America/Caracas
+    volumes:
+      - n8n_storage:/home/node/.n8n
+    depends_on:
+      - postgres
